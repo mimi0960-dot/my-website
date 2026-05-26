@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AdInventory Pro - 廣告庫存訂單系統</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "on-error": "#ffffff",
+          "surface-tint": "#0c56d0",
+          "inverse-primary": "#b2c5ff",
+          "on-error-container": "#93000a",
+          "outline-variant": "#c3c6d6",
+          "surface-container-low": "#f3f4f6",
+          "secondary-fixed": "#d6e3fe",
+          "secondary": "#525f75",
+          "on-primary": "#ffffff",
+          "secondary-fixed-dim": "#bac7e1",
+          "tertiary-fixed": "#adecff",
+          "on-secondary": "#ffffff",
+          "tertiary-fixed-dim": "#5dd6f3",
+          "on-primary-fixed-variant": "#0040a2",
+          "primary-fixed": "#dae2ff",
+          "on-secondary-fixed-variant": "#3a475d",
+          "surface-container-highest": "#e1e2e4",
+          "error-container": "#ffdad6",
+          "background": "#f8f9fb",
+          "on-surface-variant": "#434654",
+          "surface-container-high": "#e7e8ea",
+          "on-secondary-fixed": "#0e1c2f",
+          "primary-container": "#0052cc",
+          "on-tertiary": "#ffffff",
+          "surface-variant": "#e1e2e4",
+          "on-surface": "#191c1e",
+          "on-primary-fixed": "#001848",
+          "surface-container-lowest": "#ffffff",
+          "on-tertiary-fixed-variant": "#004e5d",
+          "primary-fixed-dim": "#b2c5ff",
+          "inverse-on-surface": "#f0f1f3",
+          "on-background": "#191c1e",
+          "error": "#ba1a1a",
+          "on-primary-container": "#c4d2ff",
+          "inverse-surface": "#2e3132",
+          "on-tertiary-container": "#70e2ff",
+          "surface-container": "#edeef0",
+          "surface-dim": "#d9dadc",
+          "on-tertiary-fixed": "#001f26",
+          "secondary-container": "#d6e3fe",
+          "primary": "#003d9b",
+          "outline": "#737685",
+          "surface": "#f8f9fb",
+          "on-secondary-container": "#58657c",
+          "tertiary-container": "#006476",
+          "tertiary": "#004b58",
+          "surface-bright": "#f8f9fb"
+        },
+        borderRadius: {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        spacing: {
+          "sm": "8px", "margin": "24px", "gutter": "16px",
+          "xs": "4px", "lg": "24px", "xl": "32px", "base": "4px", "md": "16px"
+        },
+        fontFamily: {
+          "body-lg": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"],
+          "headline-lg-mobile": ["Inter"], "label-sm": ["Inter"],
+          "headline-xl": ["Inter"], "headline-lg": ["Inter"],
+          "body-sm": ["Inter"], "label-md": ["Inter"]
+        },
+        fontSize: {
+          "body-lg": ["16px", {"lineHeight":"24px","fontWeight":"400"}],
+          "headline-md": ["20px", {"lineHeight":"28px","fontWeight":"600"}],
+          "body-md": ["14px", {"lineHeight":"20px","fontWeight":"400"}],
+          "headline-lg-mobile": ["20px", {"lineHeight":"28px","fontWeight":"600"}],
+          "label-sm": ["11px", {"lineHeight":"14px","fontWeight":"500"}],
+          "headline-xl": ["32px", {"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],
+          "headline-lg": ["24px", {"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],
+          "body-sm": ["12px", {"lineHeight":"16px","fontWeight":"400"}],
+          "label-md": ["12px", {"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}]
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { background-color: #f8f9fb; font-family: 'Inter', sans-serif; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c3c6d6; border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: #737685; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .day-cell { min-height: 110px; }
+  .nav-item { transition: all 0.15s ease; }
+  .nav-item.active { color: #003d9b !important; font-weight: 700; border-right: 4px solid #003d9b; background: rgba(214,227,254,0.3); }
+  .nav-item.active .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  input[type="range"] { accent-color: #003d9b; }
+</style>
+</head>
+<body class="text-on-background selection:bg-primary-fixed selection:text-on-primary-fixed">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface border-r border-outline-variant z-50 py-lg">
+  <div class="px-lg mb-xl">
+    <div class="flex items-center gap-sm">
+      <span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings:'FILL' 1;">ad_group</span>
+      <div>
+        <h1 class="font-headline-md text-headline-md font-bold text-primary">AdInventory Pro</h1>
+        <p class="text-label-sm text-on-surface-variant">Management Suite</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 space-y-xs px-sm overflow-y-auto">
+    <a class="nav-item active flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container cursor-pointer" data-page="dashboard">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md">儀表板</span>
+    </a>
+    <a class="nav-item flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container cursor-pointer" data-page="calendar">
+      <span class="material-symbols-outlined">calendar_month</span>
+      <span class="font-body-md">庫存日曆</span>
+    </a>
+    <a class="nav-item flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container cursor-pointer" data-page="booking">
+      <span class="material-symbols-outlined">ads_click</span>
+      <span class="font-body-md">訂單中心</span>
+    </a>
+    <a class="nav-item flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container cursor-pointer" data-page="records">
+      <span class="material-symbols-outlined">analytics</span>
+      <span class="font-body-md">記錄與報告</span>
+    </a>
+    <a class="nav-item flex items-center gap-md px-md py-sm text-on-surface-variant hover:bg-surface-container cursor-pointer" data-page="dashboard">
+      <span class="material-symbols-outlined">settings</span>
+      <span class="font-body-md">管理設定</span>
+    </a>
+  </nav>
+  <div class="mt-auto px-lg border-t border-outline-variant pt-lg flex items-center gap-md">
+    <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xs">GM</div>
+    <div class="overflow-hidden">
+      <p class="font-label-md text-on-surface font-bold truncate">Global Media Corp</p>
+      <p class="text-label-sm text-on-surface-variant">Enterprise Plan</p>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== TOPBAR ===== -->
+<header class="flex justify-between items-center h-16 ml-64 px-lg w-[calc(100%-16rem)] bg-surface border-b border-outline-variant fixed top-0 right-0 z-40">
+  <div class="flex items-center flex-1 max-w-xl">
+    <div class="relative w-full">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+      <input class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-10 pr-md py-1.5 focus:border-primary focus:ring-0 text-body-md h-9" placeholder="搜尋庫存、訂單或客戶..." type="text"/>
+    </div>
+  </div>
+  <div class="flex items-center gap-lg ml-lg">
+    <div class="flex items-center gap-md">
+      <button class="relative text-on-surface-variant hover:text-primary transition-all duration-200">
+        <span class="material-symbols-outlined">notifications</span>
+        <span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
+      </button>
+      <button class="text-on-surface-variant hover:text-primary transition-all duration-200">
+        <span class="material-symbols-outlined">help_outline</span>
+      </button>
+    </div>
+    <div class="h-8 w-px bg-outline-variant"></div>
+    <div class="flex items-center gap-md cursor-pointer group">
+      <div class="text-right hidden xl:block">
+        <p class="font-label-md text-on-surface group-hover:text-primary transition-colors">Alex Rivera</p>
+        <p class="text-label-sm text-on-surface-variant">Inventory Admin</p>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-sm border-2 border-surface-container shadow-sm">AR</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="ml-64 pt-16 min-h-screen">
+
+  <!-- ===== PAGE 1: DASHBOARD ===== -->
+  <div id="page-dashboard" class="page active p-lg pb-12">
+    <div class="max-w-[1280px] mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-xl gap-md">
+        <div>
+          <h2 class="font-headline-xl text-headline-xl text-on-surface">儀表板總覽</h2>
+          <p class="text-on-surface-variant font-body-lg mt-1">即時效能與庫存指標 — <span class="text-primary font-bold">AdInventory Pro</span></p>
+        </div>
+        <div class="flex gap-md">
+          <button class="flex items-center gap-sm px-md py-1.5 h-9 bg-surface-container-highest border border-outline-variant text-on-surface-variant font-label-md rounded hover:bg-surface-dim transition-colors">
+            <span class="material-symbols-outlined text-body-md">download</span>匯出報告
+          </button>
+          <button class="flex items-center gap-sm px-md py-1.5 h-9 bg-primary text-on-primary font-label-md rounded hover:opacity-90 transition-opacity" onclick="navigate('booking')">
+            <span class="material-symbols-outlined text-body-md">add</span>新增訂單
+          </button>
+        </div>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-xl">
+        <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex items-center gap-lg">
+          <div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+            <span class="material-symbols-outlined text-primary text-2xl">grid_view</span>
+          </div>
+          <div>
+            <p class="text-label-sm text-on-surface-variant font-label-md uppercase tracking-wider">總版位數</p>
+            <h3 class="text-headline-lg font-headline-lg text-on-surface">1,248</h3>
+            <p class="text-body-sm text-primary flex items-center gap-1 mt-1 font-medium">
+              <span class="material-symbols-outlined text-xs">trending_up</span>較上月 +12%
+            </p>
+          </div>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex items-center gap-lg">
+          <div class="w-12 h-12 rounded-lg bg-tertiary-container/10 flex items-center justify-center">
+            <span class="material-symbols-outlined text-tertiary text-2xl">visibility</span>
+          </div>
+          <div>
+            <p class="text-label-sm text-on-surface-variant font-label-md uppercase tracking-wider">今日曝光</p>
+            <h3 class="text-headline-lg font-headline-lg text-on-surface">2.4M</h3>
+            <p class="text-body-sm text-tertiary flex items-center gap-1 mt-1 font-medium">
+              <span class="material-symbols-outlined text-xs">trending_up</span>+5,200 次新互動
+            </p>
+          </div>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl flex items-center gap-lg">
+          <div class="w-12 h-12 rounded-lg bg-secondary-container/30 flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-secondary-container text-2xl">contract</span>
+          </div>
+          <div>
+            <p class="text-label-sm text-on-surface-variant font-label-md uppercase tracking-wider">進行中訂單</p>
+            <h3 class="text-headline-lg font-headline-lg text-on-surface">184</h3>
+            <p class="text-body-sm text-on-surface-variant flex items-center gap-1 mt-1 font-medium">
+              <span class="material-symbols-outlined text-xs">schedule</span>本週 12 筆到期
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ad Slots Inventory Grid -->
+      <section class="mb-xl">
+        <div class="flex items-center justify-between mb-lg">
+          <h3 class="font-headline-lg text-headline-lg text-on-surface">廣告版位庫存</h3>
+          <a class="text-primary font-label-md hover:underline cursor-pointer">查看全部庫存</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden group">
+            <div class="relative h-40 bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-primary opacity-30 text-6xl">monitor</span>
+              <div class="absolute top-2 right-2 px-sm py-1 bg-green-100 text-green-800 text-label-sm font-bold rounded-lg border border-green-200">Available</div>
+            </div>
+            <div class="p-md">
+              <h4 class="font-headline-md text-headline-md text-on-surface mb-xs truncate">大廳主屏幕</h4>
+              <p class="text-body-sm text-on-surface-variant mb-md">高流量優質位置</p>
+              <div class="space-y-xs">
+                <div class="flex justify-between text-label-sm text-on-surface-variant font-label-md"><span>使用率</span><span>15% 已填充</span></div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-primary" style="width:15%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden group">
+            <div class="relative h-40 bg-gradient-to-br from-orange-100 to-yellow-50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-orange-400 opacity-30 text-6xl">elevator</span>
+              <div class="absolute top-2 right-2 px-sm py-1 bg-orange-100 text-orange-800 text-label-sm font-bold rounded-lg border border-orange-200">Limited</div>
+            </div>
+            <div class="p-md">
+              <h4 class="font-headline-md text-headline-md text-on-surface mb-xs truncate">電梯側邊廣告</h4>
+              <p class="text-body-sm text-on-surface-variant mb-md">高停留時間定位</p>
+              <div class="space-y-xs">
+                <div class="flex justify-between text-label-sm text-on-surface-variant font-label-md"><span>使用率</span><span>82% 已填充</span></div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-tertiary" style="width:82%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden group opacity-85">
+            <div class="relative h-40 bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-gray-400 opacity-30 text-6xl">campaign</span>
+              <div class="absolute top-2 right-2 px-sm py-1 bg-gray-100 text-gray-800 text-label-sm font-bold rounded-lg border border-gray-200">Sold Out</div>
+            </div>
+            <div class="p-md">
+              <h4 class="font-headline-md text-headline-md text-on-surface mb-xs truncate">中庭廣告柱</h4>
+              <p class="text-body-sm text-on-surface-variant mb-md">旗艦入口廣告庫存</p>
+              <div class="space-y-xs">
+                <div class="flex justify-between text-label-sm text-on-surface-variant font-label-md"><span>使用率</span><span>100% 已填充</span></div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-on-surface-variant" style="width:100%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden group">
+            <div class="relative h-40 bg-gradient-to-br from-indigo-100 to-purple-50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-indigo-400 opacity-30 text-6xl">meeting_room</span>
+              <div class="absolute top-2 right-2 px-sm py-1 bg-green-100 text-green-800 text-label-sm font-bold rounded-lg border border-green-200">Available</div>
+            </div>
+            <div class="p-md">
+              <h4 class="font-headline-md text-headline-md text-on-surface mb-xs truncate">行政會議室</h4>
+              <p class="text-body-sm text-on-surface-variant mb-md">專屬 B2B 精準受眾</p>
+              <div class="space-y-xs">
+                <div class="flex justify-between text-label-sm text-on-surface-variant font-label-md"><span>使用率</span><span>40% 已填充</span></div>
+                <div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden"><div class="h-full bg-primary" style="width:40%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Booking Activity -->
+      <section>
+        <div class="flex items-center justify-between mb-lg">
+          <h3 class="font-headline-lg text-headline-lg text-on-surface">近期訂單活動</h3>
+          <button class="text-on-surface-variant hover:text-primary flex items-center gap-xs">
+            <span class="material-symbols-outlined text-body-md">filter_list</span>
+            <span class="font-label-md">篩選</span>
+          </button>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-container-high text-on-surface-variant font-label-md border-b border-outline-variant">
+                  <th class="px-lg py-md font-semibold">客戶</th>
+                  <th class="px-lg py-md font-semibold">廣告版位</th>
+                  <th class="px-lg py-md font-semibold">日期</th>
+                  <th class="px-lg py-md font-semibold">狀態</th>
+                  <th class="px-lg py-md font-semibold text-right">金額</th>
+                  <th class="px-lg py-md font-semibold"></th>
+                </tr>
+              </thead>
+              <tbody class="text-body-md text-on-surface">
+                <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                  <td class="px-lg py-md"><div class="flex items-center gap-md"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center font-bold text-primary text-label-sm">TC</div><span>TechCorp Solutions</span></div></td>
+                  <td class="px-lg py-md">大廳主屏幕</td>
+                  <td class="px-lg py-md">10/12 - 11/12</td>
+                  <td class="px-lg py-md"><span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">進行中</span></td>
+                  <td class="px-lg py-md text-right font-semibold">$12,450</td>
+                  <td class="px-lg py-md text-right"><button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">more_vert</span></button></td>
+                </tr>
+                <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                  <td class="px-lg py-md"><div class="flex items-center gap-md"><div class="w-8 h-8 rounded bg-tertiary/10 flex items-center justify-center font-bold text-tertiary text-label-sm">NM</div><span>Nexus Marketing</span></div></td>
+                  <td class="px-lg py-md">電梯側邊廣告</td>
+                  <td class="px-lg py-md">10/15 - 10/22</td>
+                  <td class="px-lg py-md"><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold border border-amber-100">待確認</span></td>
+                  <td class="px-lg py-md text-right font-semibold">$3,200</td>
+                  <td class="px-lg py-md text-right"><button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">more_vert</span></button></td>
+                </tr>
+                <tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+                  <td class="px-lg py-md"><div class="flex items-center gap-md"><div class="w-8 h-8 rounded bg-secondary/10 flex items-center justify-center font-bold text-secondary text-label-sm">ZA</div><span>Zenith Agency</span></div></td>
+                  <td class="px-lg py-md">行政會議室</td>
+                  <td class="px-lg py-md">11/01 - 12/01</td>
+                  <td class="px-lg py-md"><span class="px-2 py-0.5 rounded-full bg-green-50 text-green-700 text-xs font-bold border border-green-100">已確認</span></td>
+                  <td class="px-lg py-md text-right font-semibold">$8,900</td>
+                  <td class="px-lg py-md text-right"><button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">more_vert</span></button></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low transition-colors">
+                  <td class="px-lg py-md"><div class="flex items-center gap-md"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center font-bold text-primary text-label-sm">UL</div><span>Urban Life Co.</span></div></td>
+                  <td class="px-lg py-md">大廳主屏幕</td>
+                  <td class="px-lg py-md">9/10 - 10/10</td>
+                  <td class="px-lg py-md"><span class="px-2 py-0.5 rounded-full bg-gray-50 text-gray-600 text-xs font-bold border border-gray-100">已完成</span></td>
+                  <td class="px-lg py-md text-right font-semibold">$12,450</td>
+                  <td class="px-lg py-md text-right"><button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined">more_vert</span></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 2: CALENDAR ===== -->
+  <div id="page-calendar" class="page" style="height:calc(100vh - 64px); display:none; flex-direction:column;">
+    <div class="p-lg bg-surface border-b border-outline-variant flex justify-between items-center flex-shrink-0">
+      <div class="flex items-center gap-lg">
+        <div class="flex items-center gap-sm">
+          <button class="p-xs hover:bg-surface-container rounded transition-colors" id="cal-prev"><span class="material-symbols-outlined">chevron_left</span></button>
+          <h2 class="font-headline-lg text-headline-lg" id="cal-title">October 2024</h2>
+          <button class="p-xs hover:bg-surface-container rounded transition-colors" id="cal-next"><span class="material-symbols-outlined">chevron_right</span></button>
+        </div>
+        <button class="px-md py-xs border border-outline-variant rounded-lg font-label-md text-on-surface-variant hover:bg-surface-container transition-colors">今天</button>
+      </div>
+      <div class="flex items-center gap-md">
+        <div class="flex items-center gap-xs">
+          <span class="font-label-md text-on-surface-variant mr-xs">版位：</span>
+          <select class="px-md py-xs border border-outline-variant rounded-lg font-body-md text-body-md bg-surface-container-lowest focus:ring-primary focus:border-primary">
+            <option>首頁橫幅（頂部）</option>
+            <option>側邊固定廣告</option>
+            <option>文章內插入廣告</option>
+            <option>行動裝置原生廣告</option>
+          </select>
+        </div>
+        <button class="flex items-center gap-xs px-md py-xs bg-primary text-white rounded-lg font-label-md shadow-sm hover:opacity-90 transition-opacity" onclick="navigate('booking')">
+          <span class="material-symbols-outlined text-[18px]">add</span>新增訂單
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 flex overflow-hidden">
+      <!-- Calendar Grid -->
+      <div class="flex-1 overflow-y-auto p-md bg-surface-container-lowest">
+        <div class="calendar-grid border-t border-l border-outline-variant" id="calendar-grid">
+          <!-- JS-generated -->
+        </div>
+      </div>
+      <!-- Detail Sidebar -->
+      <aside class="w-96 bg-surface border-l border-outline-variant flex flex-col shadow-[-4px_0px_12px_rgba(9,30,66,0.05)] flex-shrink-0">
+        <div class="p-lg border-b border-outline-variant">
+          <div class="flex justify-between items-center mb-sm">
+            <h3 class="font-headline-md text-headline-md" id="sidebar-date">Oct 15, 2024</h3>
+            <span class="px-sm py-1 bg-error-container text-on-error-container rounded font-label-sm" id="sidebar-status">容量已滿</span>
+          </div>
+          <div class="flex gap-md">
+            <div class="flex-1">
+              <p class="font-label-sm text-on-surface-variant uppercase">總曝光數</p>
+              <p class="font-headline-lg text-primary">12.4M</p>
+            </div>
+            <div class="flex-1">
+              <p class="font-label-sm text-on-surface-variant uppercase">預估收益</p>
+              <p class="font-headline-lg text-primary">$42.8k</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-lg">
+          <h4 class="font-label-md text-on-surface-variant uppercase mb-md">進行中訂單 (6)</h4>
+          <div class="space-y-md">
+            <div class="p-md border border-outline-variant rounded-lg bg-surface-container-lowest hover:border-primary transition-colors cursor-pointer group">
+              <div class="flex justify-between items-start mb-xs"><p class="font-body-md font-bold">Samsung Q4 Global</p><span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100">open_in_new</span></div>
+              <div class="grid grid-cols-2 gap-y-xs"><span class="font-label-sm text-on-surface-variant">業代：David Chen</span><span class="font-label-sm text-on-surface-variant text-right">4.2M 曝光</span><span class="font-label-sm text-on-surface-variant">CPM：$12.50</span><span class="font-label-sm text-primary font-bold text-right">Premium Slot</span></div>
+            </div>
+            <div class="p-md border border-outline-variant rounded-lg bg-surface-container-lowest hover:border-primary transition-colors cursor-pointer group">
+              <div class="flex justify-between items-start mb-xs"><p class="font-body-md font-bold">Nike Run Club - Fall</p><span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100">open_in_new</span></div>
+              <div class="grid grid-cols-2 gap-y-xs"><span class="font-label-sm text-on-surface-variant">業代：Sarah Jenkins</span><span class="font-label-sm text-on-surface-variant text-right">3.8M 曝光</span><span class="font-label-sm text-on-surface-variant">CPM：$10.00</span><span class="font-label-sm text-primary font-bold text-right">Exclusive</span></div>
+            </div>
+            <div class="p-md border border-outline-variant rounded-lg bg-surface-container-lowest hover:border-primary transition-colors cursor-pointer group">
+              <div class="flex justify-between items-start mb-xs"><p class="font-body-md font-bold">Coca Cola Refresh</p><span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100">open_in_new</span></div>
+              <div class="grid grid-cols-2 gap-y-xs"><span class="font-label-sm text-on-surface-variant">業代：David Chen</span><span class="font-label-sm text-on-surface-variant text-right">2.1M 曝光</span><span class="font-label-sm text-on-surface-variant">CPM：$9.00</span><span class="font-label-sm text-on-surface-variant text-right">ROS Slot</span></div>
+            </div>
+            <div class="p-md border border-outline-variant rounded-lg bg-surface-container-lowest hover:border-primary transition-colors cursor-pointer group opacity-75">
+              <div class="flex justify-between items-start mb-xs"><p class="font-body-md font-bold">Adobe Max Event</p><span class="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100">open_in_new</span></div>
+              <div class="grid grid-cols-2 gap-y-xs"><span class="font-label-sm text-on-surface-variant">業代：Mark Wu</span><span class="font-label-sm text-on-surface-variant text-right">1.5M 曝光</span><span class="font-label-sm text-on-surface-variant">CPM：$15.00</span><span class="font-label-sm text-on-surface-variant text-right">Geo-Target</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="p-lg bg-surface-container border-t border-outline-variant">
+          <button class="w-full py-sm bg-transparent border border-primary text-primary font-label-md rounded-lg hover:bg-primary/5 transition-colors">下載每日報告</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 3: BOOKING CENTER ===== -->
+  <div id="page-booking" class="page p-lg pb-12">
+    <div class="max-w-[1280px] mx-auto">
+      <div class="mb-lg flex justify-between items-end">
+        <div>
+          <h2 class="font-headline-lg text-headline-lg text-on-surface">訂單中心</h2>
+          <p class="text-body-md text-on-surface-variant">設定並確保全網優質廣告版位。</p>
+        </div>
+        <div class="flex gap-sm">
+          <button class="px-md h-9 border border-outline-variant text-secondary font-label-md rounded hover:bg-surface-container transition-colors">儲存草稿</button>
+          <button class="px-md h-9 bg-primary-container text-white font-label-md rounded hover:bg-primary transition-colors flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]">check_circle</span>確認訂單
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-12 gap-gutter">
+        <!-- Left: Form -->
+        <div class="col-span-12 lg:col-span-5 flex flex-col gap-gutter">
+          <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl">
+            <h3 class="font-headline-md text-headline-md mb-md flex items-center gap-xs">
+              <span class="material-symbols-outlined text-primary">edit_note</span>活動設定
+            </h3>
+            <div class="space-y-md">
+              <div>
+                <label class="block font-label-md text-on-surface-variant mb-xs">選擇廣告版位</label>
+                <select class="w-full h-9 px-sm bg-surface border border-outline-variant rounded-lg text-body-md focus:border-primary outline-none">
+                  <option>首頁 - 優質橫幅廣告</option>
+                  <option>側邊 - 高頻率方塊廣告</option>
+                  <option>動態 - 動態影片廣告</option>
+                  <option>頁尾 - 觸及延伸廣告</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-sm">
+                <div>
+                  <label class="block font-label-md text-on-surface-variant mb-xs">開始日期</label>
+                  <input class="w-full h-9 px-sm bg-surface border border-outline-variant rounded-lg text-body-md focus:border-primary outline-none" type="date" value="2024-11-01"/>
+                </div>
+                <div>
+                  <label class="block font-label-md text-on-surface-variant mb-xs">結束日期</label>
+                  <input class="w-full h-9 px-sm bg-surface border border-outline-variant rounded-lg text-body-md focus:border-primary outline-none" type="date" value="2024-11-30"/>
+                </div>
+              </div>
+              <div>
+                <label class="block font-label-md text-on-surface-variant mb-xs">每日曝光目標</label>
+                <div class="flex items-center gap-sm">
+                  <input class="flex-grow" id="impr-range" max="500000" min="1000" step="1000" type="range" value="250000"/>
+                  <div class="w-24 px-sm py-xs bg-surface-container border border-outline-variant rounded text-right font-label-md" id="impr-display">250,000</div>
+                </div>
+                <div class="flex justify-between text-body-sm text-on-surface-variant mt-xs"><span>1k</span><span>500k</span></div>
+              </div>
+              <div class="pt-md border-t border-outline-variant">
+                <label class="block font-label-md text-on-surface-variant mb-sm">受眾定向</label>
+                <div class="flex flex-wrap gap-xs">
+                  <span class="px-sm py-xs bg-secondary-fixed text-on-secondary-fixed-variant rounded-lg text-label-md flex items-center gap-xs">年齡：18-35 <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span></span>
+                  <span class="px-sm py-xs bg-secondary-fixed text-on-secondary-fixed-variant rounded-lg text-label-md flex items-center gap-xs">科技愛好者 <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span></span>
+                  <button class="px-sm py-xs border border-dashed border-outline text-primary text-label-md rounded-lg flex items-center gap-xs"><span class="material-symbols-outlined text-[14px]">add</span>新增定向</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Summary Card -->
+          <div class="bg-primary text-on-primary p-lg rounded-xl shadow-lg">
+            <div class="flex justify-between items-start mb-md">
+              <span class="font-label-md opacity-80 uppercase tracking-widest">預估總投資</span>
+              <span class="material-symbols-outlined">payments</span>
+            </div>
+            <div class="text-headline-xl font-bold mb-xs">$12,450.00</div>
+            <p class="text-body-sm opacity-90">30 天 750 萬次曝光計算。</p>
+            <div class="mt-md pt-md border-t border-white/20 grid grid-cols-2 gap-md">
+              <div><p class="text-label-sm opacity-70">CPM 費率</p><p class="font-bold">$1.66</p></div>
+              <div><p class="text-label-sm opacity-70">庫存風險</p><p class="font-bold text-green-300">低</p></div>
+            </div>
+          </div>
+        </div>
+        <!-- Right: Inventory Status -->
+        <div class="col-span-12 lg:col-span-7 flex flex-col gap-gutter">
+          <div class="bg-surface-container-lowest border border-outline-variant p-lg rounded-xl">
+            <div class="flex justify-between items-center mb-lg">
+              <h3 class="font-headline-md text-headline-md flex items-center gap-xs">
+                <span class="material-symbols-outlined text-primary">monitoring</span>庫存狀態
+              </h3>
+              <div class="flex gap-xs">
+                <span class="flex items-center gap-xs text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-full bg-primary-container"></span>已訂</span>
+                <span class="flex items-center gap-xs text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-full bg-secondary-fixed"></span>保留中</span>
+                <span class="flex items-center gap-xs text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-full bg-surface-container-high"></span>可用</span>
+              </div>
+            </div>
+            <div class="h-56 flex items-end gap-1 w-full bg-surface-container-low p-sm rounded border border-outline-variant overflow-hidden" id="booking-chart"></div>
+            <div class="flex justify-between text-label-sm text-on-surface-variant mt-sm"><span>11/01</span><span>11/15</span><span>11/30</span></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+            <!-- Hourly Heatmap -->
+            <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl">
+              <h4 class="font-label-md text-on-surface-variant uppercase mb-md">每小時飽和度</h4>
+              <div class="grid grid-cols-6 gap-xs" id="heatmap-grid"></div>
+              <div class="mt-sm text-label-sm text-on-surface-variant"><span>高峰：19:00 - 22:00</span></div>
+            </div>
+            <!-- Forecast -->
+            <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl flex flex-col justify-between">
+              <div>
+                <h4 class="font-label-md text-on-surface-variant uppercase mb-md">預測準確度</h4>
+                <div class="flex items-center gap-md">
+                  <div class="relative w-16 h-16 flex-shrink-0">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                      <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e1e2e4" stroke-width="3"></path>
+                      <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#003d9b" stroke-dasharray="94, 100" stroke-width="3"></path>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center font-bold text-body-sm">94%</div>
+                  </div>
+                  <p class="text-body-sm text-on-surface-variant">根據 2022 年歷史資料，11 月版位高度可信。</p>
+                </div>
+              </div>
+              <div class="pt-sm border-t border-outline-variant mt-sm">
+                <a class="text-primary font-label-md hover:underline flex items-center gap-xs cursor-pointer">查看歷史趨勢 <span class="material-symbols-outlined text-[14px]">open_in_new</span></a>
+              </div>
+            </div>
+          </div>
+          <!-- Alert -->
+          <div class="bg-error-container text-on-error-container p-md rounded-lg flex items-start gap-md border border-error/20">
+            <span class="material-symbols-outlined">warning</span>
+            <div class="text-body-sm"><strong class="block font-bold">部分可用警告</strong>11/12 與 11/18「Premium Hero」版位已達 85% 容量。現在訂單將優先處理，但尖峰時段可能限制曝光量。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 4: RECORDS & REPORTS ===== -->
+  <div id="page-records" class="page p-lg pb-12">
+    <div class="max-w-[1280px] mx-auto">
+      <div class="flex justify-between items-end mb-lg">
+        <div>
+          <h2 class="font-headline-lg text-headline-lg text-on-surface">訂單記錄與報告</h2>
+          <p class="font-body-md text-on-surface-variant">分析效能並管理歷史庫存記錄。</p>
+        </div>
+        <button class="flex items-center px-md h-9 bg-primary-container text-on-primary rounded font-label-md hover:bg-primary transition-colors">
+          <span class="material-symbols-outlined mr-xs text-[18px]">download</span>匯出 Excel
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-surface border border-outline-variant rounded-lg p-md mb-lg shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-md">
+          <div class="flex flex-col space-y-xs">
+            <label class="font-label-md text-on-surface-variant">搜尋訂單</label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-xs top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+              <input class="w-full h-9 pl-xl pr-xs border border-outline-variant rounded text-body-sm focus:border-primary-container outline-none" id="records-search" placeholder="ID、客戶..." type="text"/>
+            </div>
+          </div>
+          <div class="flex flex-col space-y-xs">
+            <label class="font-label-md text-on-surface-variant">廣告版位</label>
+            <select class="w-full h-9 border border-outline-variant rounded text-body-sm px-xs bg-surface outline-none focus:border-primary-container">
+              <option>全部版位</option><option>首頁橫幅</option><option>側邊廣告</option><option>頁尾固定</option>
+            </select>
+          </div>
+          <div class="flex flex-col space-y-xs">
+            <label class="font-label-md text-on-surface-variant">日期範圍</label>
+            <input class="w-full h-9 border border-outline-variant rounded text-body-sm px-xs bg-surface outline-none" type="date"/>
+          </div>
+          <div class="flex flex-col space-y-xs">
+            <label class="font-label-md text-on-surface-variant">業務代表</label>
+            <select class="w-full h-9 border border-outline-variant rounded text-body-sm px-xs bg-surface outline-none">
+              <option>全部業代</option><option>Sarah Jenkins</option><option>Michael Chen</option><option>Emma Watson</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button class="h-9 w-full border border-primary text-primary font-label-md rounded hover:bg-primary/5 transition-colors">重置篩選</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="bg-surface border border-outline-variant rounded-lg overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse" id="records-table">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th class="px-md py-sm font-label-md text-on-surface-variant whitespace-nowrap">訂單編號</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant whitespace-nowrap">客戶</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant whitespace-nowrap">廣告版位</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant whitespace-nowrap">日期範圍</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant text-right whitespace-nowrap">每日曝光</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant text-right whitespace-nowrap">總曝光</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant whitespace-nowrap">業代</th>
+                <th class="px-md py-sm font-label-md text-on-surface-variant whitespace-nowrap text-center">狀態</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94821</td><td class="px-md py-md font-body-sm">Starlight Beverage Co.</td><td class="px-md py-md font-body-sm">Hero Homepage</td><td class="px-md py-md font-body-sm">Oct 01-14, 2024</td><td class="px-md py-md font-body-sm text-right">125,000</td><td class="px-md py-md font-body-sm text-right">1,750,000</td><td class="px-md py-md font-body-sm">Sarah Jenkins</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-green-100 text-green-700 font-label-sm rounded uppercase">進行中</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94803</td><td class="px-md py-md font-body-sm">TechNova Solutions</td><td class="px-md py-md font-body-sm">Sidebar Skyscraper</td><td class="px-md py-md font-body-sm">Sep 25-Oct 25</td><td class="px-md py-md font-body-sm text-right">45,000</td><td class="px-md py-md font-body-sm text-right">1,350,000</td><td class="px-md py-md font-body-sm">Michael Chen</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-green-100 text-green-700 font-label-sm rounded uppercase">進行中</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94799</td><td class="px-md py-md font-body-sm">Global Logistics Inc.</td><td class="px-md py-md font-body-sm">In-Feed Native</td><td class="px-md py-md font-body-sm">Oct 10-20, 2024</td><td class="px-md py-md font-body-sm text-right">80,000</td><td class="px-md py-md font-body-sm text-right">800,000</td><td class="px-md py-md font-body-sm">Emma Watson</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm rounded uppercase">待確認</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94750</td><td class="px-md py-md font-body-sm">Lumina Health</td><td class="px-md py-md font-body-sm">Leaderboard Top</td><td class="px-md py-md font-body-sm">Sep 01-30, 2024</td><td class="px-md py-md font-body-sm text-right">210,000</td><td class="px-md py-md font-body-sm text-right">6,300,000</td><td class="px-md py-md font-body-sm">Sarah Jenkins</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-surface-container-highest text-on-surface-variant font-label-sm rounded uppercase">已完成</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94688</td><td class="px-md py-md font-body-sm">Velvet Audio</td><td class="px-md py-md font-body-sm">Sidebar Skyscraper</td><td class="px-md py-md font-body-sm">Oct 05-12, 2024</td><td class="px-md py-md font-body-sm text-right">55,000</td><td class="px-md py-md font-body-sm text-right">385,000</td><td class="px-md py-md font-body-sm">Michael Chen</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-error-container text-error font-label-sm rounded uppercase">已暫停</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94612</td><td class="px-md py-md font-body-sm">Oceanic Resorts</td><td class="px-md py-md font-body-sm">Overlay Pop</td><td class="px-md py-md font-body-sm">Oct 20-Nov 20</td><td class="px-md py-md font-body-sm text-right">30,000</td><td class="px-md py-md font-body-sm text-right">900,000</td><td class="px-md py-md font-body-sm">Emma Watson</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm rounded uppercase">已排程</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94590</td><td class="px-md py-md font-body-sm">Urban Wear Ltd</td><td class="px-md py-md font-body-sm">Hero Homepage</td><td class="px-md py-md font-body-sm">Oct 15-30, 2024</td><td class="px-md py-md font-body-sm text-right">150,000</td><td class="px-md py-md font-body-sm text-right">2,250,000</td><td class="px-md py-md font-body-sm">Sarah Jenkins</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-green-100 text-green-700 font-label-sm rounded uppercase">進行中</span></td></tr>
+              <tr class="hover:bg-surface-container-low transition-colors"><td class="px-md py-md font-body-sm text-primary font-medium">#BK-94555</td><td class="px-md py-md font-body-sm">Aero Dynamics</td><td class="px-md py-md font-body-sm">In-Article Video</td><td class="px-md py-md font-body-sm">Oct 01-31, 2024</td><td class="px-md py-md font-body-sm text-right">12,000</td><td class="px-md py-md font-body-sm text-right">372,000</td><td class="px-md py-md font-body-sm">Michael Chen</td><td class="px-md py-md text-center"><span class="inline-block px-sm py-[2px] bg-green-100 text-green-700 font-label-sm rounded uppercase">進行中</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <div class="px-md py-sm bg-surface-container-low flex items-center justify-between border-t border-outline-variant">
+          <p class="font-body-sm text-on-surface-variant">顯示 1–8，共 42 筆記錄</p>
+          <div class="flex items-center space-x-xs">
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container disabled:opacity-50" disabled><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+            <button class="w-8 h-8 flex items-center justify-center rounded bg-primary-container text-on-primary font-label-md">1</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant font-label-md hover:bg-surface-container">2</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant font-label-md hover:bg-surface-container">3</button>
+            <span class="px-xs text-outline text-xs">...</span>
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant font-label-md hover:bg-surface-container">6</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metric Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-lg mt-lg">
+        <div class="bg-surface border border-outline-variant rounded-lg p-lg shadow-sm flex flex-col">
+          <span class="font-label-md text-on-surface-variant uppercase tracking-wider mb-sm">計劃總曝光</span>
+          <span class="font-headline-lg text-headline-lg text-primary">12.4M</span>
+          <div class="mt-auto pt-md flex items-center text-green-600 font-label-sm"><span class="material-symbols-outlined text-[16px] mr-[2px]">trending_up</span>較上月 +8.2%</div>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-lg p-lg shadow-sm flex flex-col">
+          <span class="font-label-md text-on-surface-variant uppercase tracking-wider mb-sm">進行中活動</span>
+          <span class="font-headline-lg text-headline-lg text-on-surface">24</span>
+          <div class="mt-auto pt-md flex items-center text-on-surface-variant font-label-sm"><span class="material-symbols-outlined text-[16px] mr-[2px]">schedule</span>本週 6 筆到期</div>
+        </div>
+        <div class="bg-surface border border-outline-variant rounded-lg p-lg shadow-sm flex flex-col">
+          <span class="font-label-md text-on-surface-variant uppercase tracking-wider mb-sm">訂單使用率</span>
+          <span class="font-headline-lg text-headline-lg text-on-surface">88.5%</span>
+          <div class="mt-md w-full bg-surface-container-highest h-2 rounded-full overflow-hidden"><div class="bg-primary h-full" style="width:88.5%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ===== NAVIGATION =====
+function navigate(page) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.style.display = 'none';
+    p.classList.remove('active');
+  });
+  // Show target
+  const target = document.getElementById('page-' + page);
+  if (target) {
+    if (page === 'calendar') {
+      target.style.display = 'flex';
+    } else {
+      target.style.display = 'block';
+    }
+    target.classList.add('active');
+  }
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.remove('active');
+    if (item.dataset.page === page) item.classList.add('active');
+  });
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.page));
+});
+
+// ===== CALENDAR GENERATION =====
+function buildCalendar() {
+  const grid = document.getElementById('calendar-grid');
+  const days = ['日','一','二','三','四','五','六'];
+  const occData = [
+    85,92,45,100,78,12,95,88,60,72,40,85,10,98,
+    100,85,44,91,82,55,76,99,100,30,88,92,15,70,84,95,100
+  ];
+
+  let html = '';
+  // Headers
+  days.forEach(d => {
+    html += `<div class="p-sm text-center border-b border-r border-outline-variant bg-surface-container font-label-md text-on-secondary-fixed-variant uppercase">${d}</div>`;
+  });
+  // Empty start cells (Oct starts on Tue = index 2)
+  for (let i = 0; i < 2; i++) {
+    html += `<div class="day-cell p-sm bg-surface-container-low border-b border-r border-outline-variant opacity-40 font-body-sm">${29+i}</div>`;
+  }
+  // Days
+  occData.forEach((occ, i) => {
+    const d = i + 1;
+    const active = d === 15;
+    const color = occ >= 100 ? 'bg-error' : occ >= 80 ? 'bg-primary' : occ >= 40 ? 'bg-secondary' : 'bg-outline-variant';
+    html += `
+      <div class="day-cell p-sm border-b border-r border-outline-variant hover:bg-surface-container transition-colors cursor-pointer relative ${active ? 'ring-2 ring-primary ring-inset bg-secondary-fixed/30' : ''}" onclick="selectDay(${d}, ${occ})">
+        <div class="flex justify-between items-start mb-sm">
+          <span class="font-body-md ${active ? 'font-bold text-primary' : ''}">${d}</span>
+          <span class="font-label-sm ${occ >= 90 ? 'text-error' : 'text-on-surface-variant'}">${occ}%</span>
+        </div>
+        <div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+          <div class="${color} h-full" style="width:${occ}%"></div>
+        </div>
+      </div>`;
+  });
+  // Trailing
+  html += `<div class="day-cell p-sm bg-surface-container-low border-b border-r border-outline-variant opacity-40 font-body-sm">1</div>`;
+  html += `<div class="day-cell p-sm bg-surface-container-low border-b border-r border-outline-variant opacity-40 font-body-sm">2</div>`;
+  grid.innerHTML = html;
+}
+
+function selectDay(day, occ) {
+  document.getElementById('sidebar-date').textContent = `Oct ${day}, 2024`;
+  const statusEl = document.getElementById('sidebar-status');
+  if (occ >= 100) { statusEl.textContent = '容量已滿'; statusEl.className = 'px-sm py-1 bg-error-container text-on-error-container rounded font-label-sm'; }
+  else if (occ >= 80) { statusEl.textContent = '接近飽和'; statusEl.className = 'px-sm py-1 bg-orange-100 text-orange-800 rounded font-label-sm'; }
+  else { statusEl.textContent = '尚有空位'; statusEl.className = 'px-sm py-1 bg-green-100 text-green-800 rounded font-label-sm'; }
+}
+
+// ===== BOOKING CHART =====
+function buildBookingChart() {
+  const chart = document.getElementById('booking-chart');
+  if (!chart) return;
+  let html = '<div class="w-full flex items-end gap-1 h-full">';
+  for (let i = 0; i < 30; i++) {
+    const h1 = Math.floor(Math.random() * 40) + 10;
+    const h2 = Math.floor(Math.random() * 20) + 5;
+    const h3 = Math.max(5, 100 - h1 - h2 - Math.random() * 10);
+    html += `<div class="flex-grow flex flex-col h-full justify-end group cursor-help relative">
+      <div style="height:${h1}%" class="bg-primary-container w-full rounded-t-sm"></div>
+      <div style="height:${h2}%" class="bg-secondary-fixed w-full"></div>
+      <div style="height:${h3}%" class="bg-surface-container-highest w-full"></div>
+    </div>`;
+  }
+  html += '</div>';
+  chart.innerHTML = html;
+}
+
+// ===== HEATMAP =====
+function buildHeatmap() {
+  const grid = document.getElementById('heatmap-grid');
+  if (!grid) return;
+  const intensities = ['bg-primary-container/10','bg-primary-container/20','bg-primary-container/40','bg-primary-container/60','bg-primary-container/80','bg-primary-container','bg-primary'];
+  let html = '';
+  for (let i = 0; i < 24; i++) {
+    const c = intensities[Math.floor(Math.random() * intensities.length)];
+    html += `<div class="h-8 rounded-sm ${c} flex items-center justify-center text-[8px]" title="${i}:00"></div>`;
+  }
+  grid.innerHTML = html;
+}
+
+// ===== RANGE INPUT =====
+const rangeInput = document.getElementById('impr-range');
+const rangeDisplay = document.getElementById('impr-display');
+if (rangeInput) {
+  rangeInput.addEventListener('input', (e) => {
+    rangeDisplay.textContent = parseInt(e.target.value).toLocaleString();
+  });
+}
+
+// ===== RECORDS SEARCH =====
+const recordsSearch = document.getElementById('records-search');
+if (recordsSearch) {
+  recordsSearch.addEventListener('input', (e) => {
+    const val = e.target.value.toLowerCase();
+    document.querySelectorAll('#records-table tbody tr').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(val) ? '' : 'none';
+    });
+  });
+}
+
+// ===== INIT =====
+buildCalendar();
+buildBookingChart();
+buildHeatmap();
+navigate('dashboard');
+
+// Fade in
+document.body.style.opacity = '0';
+requestAnimationFrame(() => {
+  document.body.style.transition = 'opacity 0.4s ease';
+  document.body.style.opacity = '1';
+});
+</script>
+</body>
+</html>
